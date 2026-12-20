@@ -505,6 +505,36 @@ func TestExtractIPFromRealIPHeader(t *testing.T) {
 			expectIP: "2001:db8::113:1",
 		},
 		{
+			name: "request is from UNTRUSTED external IP spoofing private X-Real-Ip header, extract IP from remote addr",
+			whenRequest: http.Request{
+				Header: http.Header{
+					HeaderXRealIP: []string{"10.0.0.1"}, // <-- private range is trusted by default, but peer is not
+				},
+				RemoteAddr: "203.0.113.1:8080",
+			},
+			expectIP: "203.0.113.1",
+		},
+		{
+			name: "request is from UNTRUSTED external IP spoofing private X-Real-Ip header, extract IP from remote addr",
+			whenRequest: http.Request{
+				Header: http.Header{
+					HeaderXRealIP: []string{"[fc00::1]"}, // <-- private range is trusted by default, but peer is not
+				},
+				RemoteAddr: "[2001:db8::113:1]:8080",
+			},
+			expectIP: "2001:db8::113:1",
+		},
+		{
+			name: "request is from TRUSTED loopback proxy with external X-Real-Ip header, extract IP from X-Real-Ip header",
+			whenRequest: http.Request{
+				Header: http.Header{
+					HeaderXRealIP: []string{"203.0.113.199"},
+				},
+				RemoteAddr: "127.0.0.1:8080",
+			},
+			expectIP: "203.0.113.199",
+		},
+		{
 			name: "request is from external IP has valid + TRUSTED X-Real-Ip header, extract IP from X-Real-Ip header",
 			givenTrustOptions: []TrustOption{ // case for "trust direct-facing proxy"
 				TrustIPRange(ipForRemoteAddrExternalRange), // we trust external IP range "203.0.113.199/24"
