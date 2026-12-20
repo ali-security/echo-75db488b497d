@@ -191,6 +191,14 @@ func TestEchoStatic(t *testing.T) {
 			expectStatus:         http.StatusNotFound,
 			expectBodyStartsWith: "{\"message\":\"Not Found\"}\n",
 		},
+		{
+			name:                 "do not unescape encoded dots in path (%2E%2E is `..`) by default",
+			givenPrefix:          "/",
+			givenRoot:            "_fixture",
+			whenURL:              `/folder/%2E%2E/index.html`, // `/folder/../index.html`
+			expectStatus:         http.StatusNotFound,
+			expectBodyStartsWith: "{\"message\":\"Not Found\"}\n",
+		},
 	}
 
 	for _, tc := range testCases {
