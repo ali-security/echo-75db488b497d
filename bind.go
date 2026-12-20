@@ -75,6 +75,9 @@ func (b *DefaultBinder) BindBody(c Context, i interface{}) (err error) {
 		}
 	case strings.HasPrefix(ctype, MIMEApplicationXML), strings.HasPrefix(ctype, MIMETextXML):
 		if err = xml.NewDecoder(req.Body).Decode(i); err != nil {
+			if he, ok := err.(*HTTPError); ok {
+				return he // e.g. request body size limit errors from BodyLimit or Decompress
+			}
 			if ute, ok := err.(*xml.UnsupportedTypeError); ok {
 				return NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Unsupported type error: type=%v, error=%v", ute.Type, ute.Error())).SetInternal(err)
 			} else if se, ok := err.(*xml.SyntaxError); ok {
